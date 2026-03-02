@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Իսպաներենի Արկածները</title>
+    <style>
+        :root {
+            /* Цвета твоего бренда */
+            --primary-red: #e31b23;
+            --accent-yellow: #ffcd00;
+            --dark-text: #2d2d2d;
+            --white: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            /* Градиент в армянском/испанском стиле */
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--accent-yellow) 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #game-box {
+            background: rgba(255, 255, 255, 0.95);
+            width: 90%;
+            max-width: 450px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            padding: 30px;
+            text-align: center;
+            border: 6px solid var(--dark-text);
+            position: relative;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--dark-text);
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .char-avatar {
+            font-size: 90px;
+            display: block;
+            margin-bottom: 15px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+        }
+        .bubble {
+            background: var(--white);
+            border: 3px solid var(--dark-text);
+            border-radius: 20px;
+            padding: 15px;
+            margin: 15px 0;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            font-weight: 600;
+            position: relative;
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.1);
+        }
+        .bubble::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 0 15px 15px;
+            border-style: solid;
+            border-color: var(--dark-text) transparent;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 15px 10px;
+            border: 3px solid var(--dark-text);
+            border-radius: 15px;
+            background: var(--white);
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 var(--dark-text);
+        }
+        button:hover {
+            background: var(--accent-yellow);
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0 var(--dark-text);
+        }
+        button.correct { 
+            background: #4caf50 !important; 
+            color: white; 
+            border-color: #1b5e20;
+        }
+        button.wrong { 
+            background: var(--primary-red) !important; 
+            color: white; 
+            border-color: #7f0000;
+        }
+        
+        .progress-bar {
+            height: 15px;
+            background: #eee;
+            border-radius: 10px;
+            margin-top: 25px;
+            overflow: hidden;
+            border: 2px solid var(--dark-text);
+        }
+        #progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--accent-yellow), var(--primary-red));
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+        #score {
+            background: var(--accent-yellow);
+            padding: 5px 12px;
+            border-radius: 15px;
+            border: 2px solid var(--dark-text);
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div class="header">
+        <span>Մակարդակ: <span id="lvl-num">1</span>/10</span>
+        <span id="score">⭐ 0</span>
+    </div>
+
+    <div id="char-area">
+        <span class="char-avatar" id="char-emoji">👩‍🏫</span>
+        <div class="bubble" id="question-text">Սկսե՞նք մեր իսպաներենի դասը:</div>
+    </div>
+
+    <div class="options-grid" id="buttons-area">
+        </div>
+
+    <div class="progress-bar">
+        <div id="progress-fill"></div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Ինչպե՞ս է հնչում 'A' տառը 'Agua' բառում:", options: ["Է", "Ա", "Օ", "Ի"], correct: 1, emo: "💧" },
+        { q: "Ի՞նչ է նշանակում 'Amigo' բառը:", options: ["Թշնամի", "Հայր", "Ընկեր", "Մայր"], correct: 2, emo: "🤝" },
+        { q: "Ո՞ր տառն է բաց թողնված 'O_o' (աչք) բառում:", options: ["U", "A", "J", "E"], correct: 2, emo: "👁️" },
+        { q: "Իսպաներեն 'Ոսկի' կլինի...", options: ["Plata", "Oro", "Cobre", "Bronce"], correct: 1, emo: "✨" },
+        { q: "Ինչպե՞ս ենք արտասանում 'U' տառը 'Uno' բառում:", options: ["Յու", "Ը", "Ու", "Ա"], correct: 2, emo: "1️⃣" },
+        { q: "Ի՞նչ է նշանակում 'Mundo' բառը:", options: ["Աշխարհ", "Երկինք", "Քաղաք", "Տուն"], correct: 0, emo: "🌎" },
+        { q: "Ինչպե՞ս է կարդացվում 'E' տառը 'Leche' (կաթ) բառում:", options: ["Ի", "Է", "Ը", "Ա"], correct: 1, emo: "🥛" },
+        { q: "Ի՞նչ է նշանակում 'Estrella' բառը:", options: ["Լուսին", "Արև", "Ամպ", "Աստղ"], correct: 3, emo: "⭐" },
+        { q: "Ինչպե՞ս է հնչում 'I' տառը 'Isla' (կղզի) բառում:", options: ["Այ", "Է", "Ի", "Օ"], correct: 2, emo: "🏝️" },
+        { q: "Ի՞նչ է նշանակում 'Libro' բառը:", options: ["Գրիչ", "Գիրք", "Տետր", "Պայուսակ"], correct: 1, emo: "📚" }
+    ];
+
+    let current = 0;
+    let stars = 0;
+
+    function updateGame() {
+        const step = questions[current];
+        document.getElementById('lvl-num').innerText = current + 1;
+        document.getElementById('question-text').innerText = step.q;
+        document.getElementById('char-emoji').innerText = step.emo;
+        document.getElementById('progress-fill').style.width = ((current) * 10) + "%";
+        
+        const area = document.getElementById('buttons-area');
+        area.innerHTML = '';
+
+        step.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => check(i, btn);
+            area.appendChild(btn);
+        });
+    }
+
+    function check(idx, btn) {
+        const correctIdx = questions[current].correct;
+        const allBtns = document.querySelectorAll('.options-grid button');
+        
+        allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+        if(idx === correctIdx) {
+            btn.classList.add('correct');
+            stars += 10;
+            document.getElementById('score').innerText = "⭐ " + stars;
+            
+            setTimeout(() => {
+                current++;
+                if(current < questions.length) {
+                    updateGame();
+                } else {
+                    finish();
+                }
+            }, 800);
+        } else {
+            btn.classList.add('wrong');
+            setTimeout(() => {
+                allBtns.forEach(b => {
+                    b.classList.remove('wrong');
+                    b.style.pointerEvents = 'auto';
+                });
+            }, 600);
+        }
+    }
+
+    function finish() {
+        document.getElementById('progress-fill').style.width = "100%";
+        document.getElementById('game-box').innerHTML = `
+            <div style="font-size:100px">🎉</div>
+            <h2 style="color: var(--primary-red)">Հրաշալի է:</h2>
+            <p>Դուք հաջողությամբ ավարտեցիք բոլոր 10 մակարդակները և հավաքեցիք <b>${stars}</b> միավոր:</p>
+            <button onclick="location.reload()" style="width:100%; background: var(--accent-yellow); margin-top:20px">Սկսել նորից</button>
+        `;
+    }
+
+    updateGame();
+</script>
+
+</body>
+</html>
